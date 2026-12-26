@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rozana Rates — Gold, Dollar, Petrol Prices in Pakistan Today</title>
+<meta name="description" content="Daily gold rate per tola, dollar rate, petrol price and prize bond draws in Pakistan. Updated automatically every day.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:radial-gradient(900px 500px at 50% -10%,rgba(245,197,24,.12),transparent 60%),radial-gradient(700px 420px at 90% 110%,rgba(52,211,153,.10),transparent 60%),#0A120E;color:#f4f4f5;font-family:Inter,system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 18px 60px}
+header{text-align:center;padding:26px 0 8px}
+.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid #1E2E24;background:#101B15;border-radius:999px;padding:6px 14px;font-size:12px;color:#F5C518;font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:#34d399;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+h1{font-family:Sora,sans-serif;font-size:clamp(34px,6vw,54px);font-weight:800;margin-top:16px;background:linear-gradient(90deg,#F5C518,#34D399,#F5C518);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#a1a1aa;margin-top:10px;font-size:15px}
+.updated{color:#71717a;font-size:13px;margin-top:6px;font-family:"JetBrains Mono",monospace}
+.grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:34px;align-items:start}
+@media(min-width:860px){.grid{grid-template-columns:1.15fr .85fr}.hero{grid-column:1/-1}}
+.cur-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+@media(max-width:560px){.cur-grid{grid-template-columns:1fr}}
+.stack{display:grid;gap:16px;align-content:start}
+.card{background:linear-gradient(160deg,#12211A,#0E1812);border:1px solid #1E2E24;border-radius:22px;padding:24px;transition:transform .25s,border-color .25s,box-shadow .25s;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card:hover{transform:translateY(-5px);border-color:#F5C518;box-shadow:0 18px 40px rgba(245,197,24,.12)}
+.card .label{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#F5C518;font-weight:700}
+.card .value{font-family:"JetBrains Mono",monospace;font-size:32px;font-weight:700;margin-top:10px}
+.card .note{color:#a1a1aa;font-size:13px;margin-top:6px;line-height:1.5}
+.hero{grid-column:1/-1;background:linear-gradient(135deg,rgba(245,197,24,.14),rgba(52,211,153,.10));border-color:#2E4A38}
+.hero .value{font-size:clamp(38px,7vw,58px)}
+.rows{margin-top:14px;display:grid;gap:8px}
+.row{display:flex;justify-content:space-between;border-top:1px solid #1E2E24;padding-top:8px;font-size:14px;color:#d4d4d8}
+.row b{font-family:"JetBrains Mono",monospace;color:#fff;white-space:nowrap}
+footer{text-align:center;color:#52525b;font-size:12.5px;margin-top:44px;line-height:1.7}
+footer a{color:#F5C518;text-decoration:none}
+.share{display:flex;gap:10px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+.share a{background:#101B15;border:1px solid #1E2E24;color:#e4e4e7;text-decoration:none;padding:10px 18px;border-radius:12px;font-size:14px;font-weight:600;transition:border-color .2s}
+.share a:hover{border-color:#F5C518}
+
+.match{border:1px solid #1E2E24;border-radius:16px;padding:16px 18px;background:rgba(255,255,255,.02)}
+.match + .match{margin-top:12px}
+.match .comp{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F5C518;font-weight:700;display:flex;justify-content:space-between;gap:10px}
+.match .comp .st{color:#34D399}
+.team{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;font-size:16px}
+.team + .team{border-top:1px dashed #1E2E24}
+.team .name{font-weight:600;color:#e4e4e7}
+.team.winner .name{color:#fff}
+.team .score{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:17px;color:#a1a1aa;white-space:nowrap}
+.team.winner .score{color:#F5C518}
+.match .result{margin-top:8px;font-size:13px;color:#34D399;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="badge"><span class="dot"></span> UPDATED DAILY · PAKISTAN</span>
+  <h1>Rozana Rates</h1>
+  <p class="sub">Gold, dollar, petrol and prize bonds — today's rates on one page.</p>
+  <p class="updated" id="updated">Loading rates…</p>
+</header>
+
+<div class="grid">
+  <div class="card hero">
+    <div class="label">Gold · 24K per Tola</div>
+    <div class="value" id="gold_tola">—</div>
+    <div class="rows">
+      <div class="row"><span>10 grams</span><b id="gold_10g">—</b></div>
+      <div class="row"><span>1 gram</span><b id="gold_gram">—</b></div>
+      <div class="row"><span>22K per tola</span><b id="gold_22k_tola">—</b></div>
+      <div class="row"><span>21K per tola</span><b id="gold_21k_tola">—</b></div>
+      <div class="row"><span>18K per tola</span><b id="gold_18k_tola">—</b></div>
+    </div>
+    <p class="note">International gold price converted at today's dollar rate. Sarafa market rate may differ slightly.</p>
+  </div>
+
+  <div class="card">
+    <div class="label">US Dollar</div>
+    <div class="value" id="usd">—</div>
+    <div class="rows cur-grid">
+      <div class="row"><span>Euro</span><b id="eur">—</b></div>
+      <div class="row"><span>British Pound</span><b id="gbp">—</b></div>
+      <div class="row"><span>Saudi Riyal</span><b id="sar">—</b></div>
+      <div class="row"><span>UAE Dirham</span><b id="aed">—</b></div>
+      <div class="row"><span>Kuwaiti Dinar</span><b id="kwd">—</b></div>
+      <div class="row"><span>Qatari Riyal</span><b id="qar">—</b></div>
+      <div class="row"><span>Omani Riyal</span><b id="omr">—</b></div>
+      <div class="row"><span>Bahraini Dinar</span><b id="bhd">—</b></div>
+      <div class="row"><span>Canadian Dollar</span><b id="cad">—</b></div>
+      <div class="row"><span>Australian Dollar</span><b id="aud">—</b></div>
+      <div class="row"><span>Chinese Yuan</span><b id="cny">—</b></div>
+      <div class="row"><span>Swiss Franc</span><b id="chf">—</b></div>
+      <div class="row"><span>Malaysian Ringgit</span><b id="myr">—</b></div>
+      <div class="row"><span>Singapore Dollar</span><b id="sgd">—</b></div>
+      <div class="row"><span>Thai Baht</span><b id="thb">—</b></div>
+      <div class="row"><span>Japanese Yen</span><b id="jpy">—</b></div>
+      <div class="row"><span>Indian Rupee</span><b id="inr">—</b></div>
+      <div class="row"><span>Bangladeshi Taka</span><b id="bdt">—</b></div>
+    </div>
+  </div>
+
+  <div class="stack">
+  <div class="card">
+    <div class="label">Petrol &amp; Diesel</div>
+    <div class="value" id="petrol">—</div>
+    <div class="rows">
+      <div class="row"><span>Diesel (per litre)</span><b id="diesel">—</b></div>
+    </div>
+    <p class="note">Petrol per litre, as listed by PSO. OGRA revises fuel prices every fortnight.</p>
+  </div>
+
+  <div class="card">
+    <div class="label">Silver · per Tola</div>
+    <div class="value" id="silver_tola">—</div>
+    <div class="rows">
+      <div class="row"><span>10 grams</span><b id="silver_10g">—</b></div>
+    </div>
+    <p class="note">International silver price converted at today's dollar rate.</p>
+  </div>
+
+  <div class="card">
+    <div class="label">Prize Bonds · Next Draws</div>
+    <div id="draws" class="rows"></div>
+    <p class="note">Official National Savings schedule. A bond must be bought at least 60 days before the draw to qualify.</p>
+  </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <div class="label">Live Cricket</div>
+  <div id="matches" class="rows"><div class="row"><span>Loading matches…</span></div></div>
+  <p class="note">Powered by <a href="https://sportscore.com" target="_blank" rel="noopener" style="color:#F5C518">SportScore</a></p>
+</div>
+
+<div class="share">
+  <a id="wa" target="_blank" rel="noopener">Share on WhatsApp</a>
+  <a href="https://github.com/AbdurRehman801/rozana-rates" target="_blank" rel="noopener">View on GitHub</a>
+</div>
+
+<footer>
+  Rates are indicative and update automatically once a day.<br>
+  Built by <a href="https://yasir-abdul-rehman-portfolio.vercel.app/" target="_blank" rel="noopener">Yasir Abdul Rehman</a> · Karachi, Pakistan
+</footer>
+</div>
+<script>
+const fmt = n => n == null ? "—" : "Rs " + Number(n).toLocaleString("en-PK");
+fetch("data/rates.json?v=" + Date.now()).then(r => r.json()).then(d => {
+  document.getElementById("updated").textContent = "Last updated: " + d.updated;
+  for (const k of ["gold_tola","gold_10g","gold_gram","gold_22k_tola","gold_21k_tola","gold_18k_tola","usd","eur","gbp","sar","aed","kwd","qar","omr","bhd","cad","aud","cny","chf","myr","sgd","thb","jpy","inr","bdt","petrol","diesel","silver_tola","silver_10g"]) {
+    const el = document.getElementById(k);
+    if (el) el.textContent = fmt(d[k]);
+  }
+  const msg = `Rozana Rates — Gold per tola ${fmt(d.gold_tola)}, Dollar ${fmt(d.usd)}, Petrol ${fmt(d.petrol)}/litre. ${location.href}`;
+  document.getElementById("wa").href = "https://wa.me/?text=" + encodeURIComponent(msg);
+}).catch(() => { document.getElementById("updated").textContent = "Rates could not load. Please refresh."; });
+fetch("https://sportscore.com/api/widget/matches/?sport=cricket").then(r=>r.json()).then(d=>{
+  const box=document.getElementById("matches");
+  const ms=(d.matches||[]).slice(0,6);
+  if(!ms.length){box.innerHTML='<div class="row"><span>No matches right now.</span></div>';return;}
+  box.innerHTML=ms.map(m=>`
+    <div class="match">
+      <div class="comp"><span>${m.competition||"Cricket"}</span><span class="st">${m.status_text||m.status||""}</span></div>
+      <div class="team ${m.winner==="home"?"winner":""}"><span class="name">${m.home}${m.winner==="home"?" 🏆":""}</span><span class="score">${m.home_score||"—"}</span></div>
+      <div class="team ${m.winner==="away"?"winner":""}"><span class="name">${m.away}${m.winner==="away"?" 🏆":""}</span><span class="score">${m.away_score||"—"}</span></div>
+      ${m.result_text?`<div class="result">${m.result_text}</div>`:""}
+    </div>`).join("");
+}).catch(()=>{document.getElementById("matches").innerHTML='<div class="row"><span>Live score could not load.</span></div>';});
+
+const DRAWS=[["Rs 750","2027-01-15","Faisalabad"],["Rs 100","2027-02-15","Lahore"],["Rs 1,500","2027-02-15","Rawalpindi"],["Premium Rs 40,000","2027-03-10","Karachi"],["Premium Rs 25,000","2027-03-10","Muzaffarabad"],["Rs 200","2027-03-15","Multan"],["Rs 750","2027-04-15","Hyderabad"],["Rs 100","2027-05-17","Sialkot"],["Rs 1,500","2027-05-17","Peshawar"],["Rs 200","2027-06-15","Rawalpindi"],["Rs 750","2027-07-15","Karachi"],["Rs 100","2027-08-16","Peshawar"],["Rs 1,500","2027-08-16","Multan"],["Rs 200","2027-09-15","Lahore"],["Rs 750","2027-10-15","Quetta"],["Rs 100","2027-11-15","Faisalabad"],["Rs 1,500","2027-11-15","Karachi"],["Rs 200","2027-12-15","Sialkot"]];
+const today=new Date(); today.setHours(0,0,0,0);
+const upcoming=DRAWS.filter(d=>new Date(d[1])>=today).slice(0,4);
+document.getElementById("draws").innerHTML=upcoming.map(d=>{
+  const dt=new Date(d[1]); const days=Math.round((dt-today)/86400000);
+  const label=dt.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+  return `<div class="row"><span>${d[0]}<br><small style="color:#71717a">${label} · ${d[2]}</small></span><b>${days===0?"Today":"in "+days+" days"}</b></div>`;
+}).join("") || '<div class="row"><span>Schedule for next year coming soon.</span></div>';
+</script>
+</body>
+</html>

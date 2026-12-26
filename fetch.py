@@ -1,0 +1,64 @@
+"""Rozana Rates fetcher — gold, dollar, petrol, prize bonds for Pakistan.
+Free public sources only. Writes data/rates.json."""
+import json, re, urllib.request, datetime, pathlib
+
+OUT = pathlib.Path(__file__).parent / "data" / "rates.json"
+HEADERS = {"User-Agent": "Mozilla/5.0 RozanaRates"}
+
+def get(url):
+    req = urllib.request.Request(url, headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=25) as r:
+        return r.read().decode("utf-8", "ignore")
+
+rates = {"updated": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5))).strftime("%d %b %Y, %I:%M %p PKT")}
+
+# Dollar + currencies (free, no key)
+try:
+    d = json.loads(get("https://open.er-api.com/v6/latest/USD"))
+    pkr = d["rates"]["PKR"]
+    rates["usd"] = round(pkr, 2)
+    rates["eur"] = round(pkr / d["rates"]["EUR"], 2)
+    rates["gbp"] = round(pkr / d["rates"]["GBP"], 2)
+    rates["sar"] = round(pkr / d["rates"]["SAR"], 2)
+    rates["aed"] = round(pkr / d["rates"]["AED"], 2)
+    for code in ["CAD","AUD","CNY","JPY","KWD","QAR","OMR","BHD","CHF","MYR","SGD","THB","INR","BDT"]:
+        if code in d["rates"]:
+            rates[code.lower()] = round(pkr / d["rates"][code], 2)
+    # Gold from gold-api.com (free, no key): USD per troy ounce -> PKR per tola/10g/gram
+    g = json.loads(get("https://api.gold-api.com/price/XAU"))
+    per_gram_pkr = g["price"] / 31.1035 * pkr
+    rates["gold_tola"] = round(per_gram_pkr * 11.664)
+    rates["gold_10g"] = round(per_gram_pkr * 10)
+    rates["gold_gram"] = round(per_gram_pkr)
+    for karat, purity in [(22, 22/24), (21, 21/24), (18, 18/24)]:
+        rates[f"gold_{karat}k_tola"] = round(per_gram_pkr * 11.664 * purity)
+    s = json.loads(get("https://api.gold-api.com/price/XAG"))
+    silver_gram = s["price"] / 31.1035 * pkr
+    rates["silver_tola"] = round(silver_gram * 11.664)
+    rates["silver_10g"] = round(silver_gram * 10)
+except Exception as e:
+    print("currency/gold failed:", e)
+
+# Petrol/diesel — OGRA-linked public page scrape, fallback keeps last known
+try:
+    html = get("https://www.psopk.com/en/fuels/fuel-prices")
+    nums = re.findall(r"(2[0-9]{2}\.[0-9]{2})", html)
+    if nums:
+        rates["petrol"] = float(nums[0])
+        if len(nums) > 1:
+            rates["diesel"] = float(nums[1])
+except Exception as e:
+    print("petrol failed:", e)
+
+# Prize bonds — next draw info is schedule-based; keep denominations static
+rates["prize_bonds"] = [100, 200, 750, 1500, 25000, 40000]
+
+OUT.parent.mkdir(exist_ok=True)
+old = {}
+if OUT.exists():
+    try: old = json.loads(OUT.read_text())
+    except Exception: pass
+for k, v in old.items():
+    rates.setdefault(k, v)
+OUT.write_text(json.dumps(rates, indent=2))
+print(json.dumps(rates, indent=2))

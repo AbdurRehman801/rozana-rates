@@ -72,6 +72,8 @@ footer a{color:#F5C518;text-decoration:none}
       <div class="row"><span>21K per tola</span><b id="gold_21k_tola">—</b></div>
       <div class="row"><span>18K per tola</span><b id="gold_18k_tola">—</b></div>
     </div>
+    <p class="note" id="gold-change"></p>
+    <canvas id="gold-chart" height="90" style="width:100%;margin-top:14px"></canvas>
     <p class="note">International gold price converted at today's dollar rate. Sarafa market rate may differ slightly.</p>
   </div>
 
@@ -175,6 +177,44 @@ document.getElementById("draws").innerHTML=upcoming.map(d=>{
   const label=dt.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
   return `<div class="row"><span>${d[0]}<br><small style="color:#71717a">${label} · ${d[2]}</small></span><b>${days===0?"Today":"in "+days+" days"}</b></div>`;
 }).join("") || '<div class="row"><span>Schedule for next year coming soon.</span></div>';
+
+fetch("data/history.json?v=" + Date.now()).then(r=>r.json()).then(h=>{
+  const pts=h.filter(x=>x.gold_tola);
+  if(pts.length>1){
+    const today=pts[pts.length-1], prev=pts[pts.length-2];
+    const diff=today.gold_tola-prev.gold_tola;
+    const arrow=diff>0?"▲":diff<0?"▼":"■";
+    const color=diff>0?"#34D399":diff<0?"#f87171":"#a1a1aa";
+    document.getElementById("gold-change").innerHTML=
+      `Yesterday: <b style="color:#e4e4e7">Rs ${prev.gold_tola.toLocaleString("en-PK")}</b> · <span style="color:${color};font-weight:700">${arrow} Rs ${Math.abs(diff).toLocaleString("en-PK")}</span>`;
+  } else {
+    document.getElementById("gold-change").textContent="Daily gold history starts today. The graph grows every morning.";
+  }
+  const c=document.getElementById("gold-chart");
+  if(pts.length<2){c.style.display="none";return;}
+  const dpr=window.devicePixelRatio||1;
+  c.width=c.clientWidth*dpr; c.height=90*dpr;
+  const ctx=c.getContext("2d"); ctx.scale(dpr,dpr);
+  const W=c.clientWidth,H=90,pad=8;
+  const vals=pts.map(x=>x.gold_tola);
+  const min=Math.min(...vals),max=Math.max(...vals),range=(max-min)||1;
+  const X=i=>pad+i*(W-2*pad)/(pts.length-1);
+  const Y=v=>H-pad-((v-min)/range)*(H-2*pad-14);
+  const grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,"rgba(245,197,24,.35)"); grad.addColorStop(1,"rgba(245,197,24,0)");
+  ctx.beginPath();
+  pts.forEach((x,i)=>i?ctx.lineTo(X(i),Y(x.gold_tola)):ctx.moveTo(X(i),Y(x.gold_tola)));
+  ctx.lineTo(X(pts.length-1),H); ctx.lineTo(X(0),H); ctx.closePath();
+  ctx.fillStyle=grad; ctx.fill();
+  ctx.beginPath();
+  pts.forEach((x,i)=>i?ctx.lineTo(X(i),Y(x.gold_tola)):ctx.moveTo(X(i),Y(x.gold_tola)));
+  ctx.strokeStyle="#F5C518"; ctx.lineWidth=2; ctx.lineJoin="round"; ctx.stroke();
+  const last=pts[pts.length-1];
+  ctx.beginPath(); ctx.arc(X(pts.length-1),Y(last.gold_tola),3.5,0,7); ctx.fillStyle="#F5C518"; ctx.fill();
+  ctx.fillStyle="#a1a1aa"; ctx.font="11px Inter";
+  ctx.fillText(pts[0].date.slice(5),pad,H-1);
+  const lbl=last.date.slice(5); ctx.fillText(lbl,W-pad-ctx.measureText(lbl).width,H-1);
+}).catch(()=>{});
 </script>
 </body>
 </html>

@@ -63,5 +63,17 @@ if OUT.exists():
     except Exception: pass
 for k, v in old.items():
     rates.setdefault(k, v)
+# Keep a daily gold history so the page can show yesterday and a graph
+hist_path = OUT.parent / "history.json"
+history = []
+if hist_path.exists():
+    try: history = json.loads(hist_path.read_text())
+    except Exception: history = []
+today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5))).strftime("%Y-%m-%d")
+entry = {"date": today, "gold_tola": rates.get("gold_tola"), "usd": rates.get("usd"), "petrol": rates.get("petrol")}
+history = [h for h in history if h.get("date") != today] + [entry]
+history = sorted(history, key=lambda h: h["date"])[-90:]
+hist_path.write_text(json.dumps(history, indent=2))
+
 OUT.write_text(json.dumps(rates, indent=2))
 print(json.dumps(rates, indent=2))

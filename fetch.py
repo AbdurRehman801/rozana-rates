@@ -39,14 +39,17 @@ try:
 except Exception as e:
     print("currency/gold failed:", e)
 
-# Petrol/diesel — OGRA-linked public page scrape, fallback keeps last known
+# Petrol/diesel from PSO, matched by product name (not position: the page
+# also lists kerosene and jet fuel, which are not petrol/diesel)
 try:
     html = get("https://www.psopk.com/en/fuels/fuel-prices")
-    nums = re.findall(r"(2[0-9]{2}\.[0-9]{2})", html)
-    if nums:
-        rates["petrol"] = float(nums[0])
-        if len(nums) > 1:
-            rates["diesel"] = float(nums[1])
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
+    petrol = re.search(r"PREMIER EURO 5\s*Rs\.?\s*(\d+(?:\.\d+)?)", text, re.I)
+    diesel = re.search(r"HI-CETANE DIESEL EURO 5\s*Rs\.?\s*(\d+(?:\.\d+)?)", text, re.I)
+    if petrol:
+        rates["petrol"] = float(petrol.group(1))
+    if diesel:
+        rates["diesel"] = float(diesel.group(1))
 except Exception as e:
     print("petrol failed:", e)
 
